@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Acceso al Sistema</title>
+
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+        <link rel="stylesheet" th:href="@{/css/StyleLogin.css}">
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    </head>
+    <body>
+
+        <div class="background-shape shape-1"></div>
+        <div class="background-shape shape-2"></div>
+        <div class="background-shape shape-3"></div>
+
+        <div class="login-container">
+            <div class="glass-panel">
+
+                <div class="login-header">
+                    <div class="icon-container">
+                        <i class="fas fa-fingerprint logo-icon"></i>
+                    </div>
+                    <h2>Bienvenido</h2>
+                    <p>Ingresa tus credenciales para continuar</p>
+                </div>
+
+                <div class="notification-area">
+
+                    <div th:if="${loginErrorMessage}" class="alert alert-error" id="errorAlert">
+                        <i class="fas fa-times-circle"></i>
+                        <span th:text="${loginErrorMessage}"></span>
+                    </div>
+
+                    <div th:if="${msgLogout}" class="alert alert-success" id="logoutAlert">
+                        <i class="fas fa-check-circle"></i>
+                        <span th:text="${msgLogout}"></span>
+                    </div>
+
+                    <div th:if="${msgError}" class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span th:text="${msgError}"></span>
+                    </div>
+
+                    <div th:if="${param.error}" class="alert alert-error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Usuario o contraseña inválidos.</span>
+                    </div>
+                </div>
+
+                <form th:action="@{/auth/login}" method="post" id="loginForm" autocomplete="off">
+
+                    <div class="input-group">
+                        <label for="username">Usuario</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" id="username" name="username" required placeholder="Ej. usuario.dev">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Contraseña</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="password" name="password" required placeholder="••••••••">
+                            <i class="fas fa-eye toggle-password" id="togglePassword" title="Mostrar contraseña"></i>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-login" id="btnLogin">
+                        <span class="btn-text">Iniciar Sesión</span>
+                        <span class="btn-loader" style="display:none;">
+                            <i class="fas fa-circle-notch fa-spin"></i> Procesando...
+                        </span>
+                    </button>
+                </form>
+
+                <div class="login-footer">
+                    <div class="divider">
+                        <span>O</span>
+                    </div>
+                    <p>¿No tienes una sesión iniciada?</p>
+                    <a th:href="@{/usuario/registrar}" class="btn-register">
+                        Crear Cuenta Nueva <i class="fas fa-user-plus"></i>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <script>
+            $(document).ready(function () {
+
+                // 1. Alternar visibilidad de contraseña
+                $('#togglePassword').on('click', function () {
+                    const passwordInput = $('#password');
+                    const icon = $(this);
+
+                    if (passwordInput.attr('type') === 'password') {
+                        passwordInput.attr('type', 'text');
+                        icon.removeClass('fa-eye').addClass('fa-eye-slash');
+                    } else {
+                        passwordInput.attr('type', 'password');
+                        icon.removeClass('fa-eye-slash').addClass('fa-eye');
+                    }
+                });
+
+                // 2. Animación de Focus en inputs
+                $('.input-wrapper input').focus(function () {
+                    $(this).closest('.input-group').addClass('focused');
+                }).blur(function () {
+                    $(this).closest('.input-group').removeClass('focused');
+                });
+
+                // 3. Validación y Efectos al Enviar
+                $('#loginForm').on('submit', function (e) {
+                    const user = $('#username').val().trim();
+                    const pass = $('#password').val().trim();
+                    const btn = $('#btnLogin');
+
+                    // Validación simple visual
+                    if (user === '' || pass === '') {
+                        e.preventDefault();
+                        // Efecto de vibración (Shake)
+                        $('.glass-panel').addClass('shake');
+                        setTimeout(() => $('.glass-panel').removeClass('shake'), 500);
+                        return;
+                    }
+
+                    // Estado de carga (Loading)
+                    btn.addClass('disabled').prop('disabled', true);
+                    btn.find('.btn-text').hide();
+                    btn.find('.btn-loader').show();
+                });
+
+                // 4. Auto-ocultar alertas de éxito después de 5 segundos
+                // No ocultamos errores para que el usuario pueda leerlos
+                setTimeout(function () {
+                    $('.alert-success').slideUp(500);
+                }, 5000);
+            });
+        </script>
+    </body>
+</html>
