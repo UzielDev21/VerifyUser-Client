@@ -55,9 +55,7 @@ public class AuthController {
         RestTemplate restTemplate = new RestTemplate();
 
         try {
-            // =========================
-            // Llamada al backend JWT
-            // =========================
+
             ResponseEntity<Result<String>> responseEntity
                     = restTemplate.exchange(
                             urlBase + "/api/login",
@@ -69,18 +67,13 @@ public class AuthController {
 
             Result<String> result = responseEntity.getBody();
 
-            // =========================
-            // Login correcto
-            // =========================
             if (result != null && Boolean.TRUE.equals(result.correct)) {
 
                 String jwt = result.object;
 
-                // Guardar token y usuario en sesión
                 session.setAttribute("jwtToken", jwt);
                 session.setAttribute("loggedUsername", username);
 
-                // Decodificar JWT
                 Map<String, Object> claims = decodeJwt(jwt);
                 if (claims == null) {
                     model.addAttribute(
@@ -101,15 +94,11 @@ public class AuthController {
                 session.setAttribute("rol", rol);
                 session.setAttribute("user_Id", idUsuario);
 
-                // =========================
-                // Redirección por rol
-                // =========================
                 if ("Cliente".equalsIgnoreCase(rol)
                         || "Administrador".equalsIgnoreCase(rol)) {
                     return "redirect:/usuario/index";
                 }
 
-                // Rol no permitido
                 model.addAttribute(
                         "loginErrorMessage",
                         "No tienes permisos para acceder"
@@ -117,17 +106,13 @@ public class AuthController {
                 return "login";
             }
 
-            // Caso raro: 200 pero correct=false
             model.addAttribute(
                     "loginErrorMessage",
                     "Error al iniciar sesión, intenta nuevamente"
             );
             return "login";
 
-        } // =========================
-        // Errores 401 y 403
-        // =========================
-        catch (HttpClientErrorException ex) {
+        } catch (HttpClientErrorException ex) {
 
             int status = ex.getStatusCode().value();
             String body = ex.getResponseBodyAsString();
@@ -168,35 +153,24 @@ public class AuthController {
                 );
                 return "login";
             }
-
-            // Otros 40x
             model.addAttribute(
                     "loginErrorMessage",
                     "Error al iniciar sesión (" + status + ")"
             );
             return "login";
-        } // =========================
-        // Error 5xx backend
-        // =========================
-        catch (HttpServerErrorException ex) {
+        } catch (HttpServerErrorException ex) {
             model.addAttribute(
                     "loginErrorMessage",
                     "El servicio no está disponible, intenta más tarde"
             );
             return "login";
-        } // =========================
-        // Error de conexión o timeout
-        // =========================
-        catch (ResourceAccessException ex) {
+        } catch (ResourceAccessException ex) {
             model.addAttribute(
                     "loginErrorMessage",
                     "No se pudo conectar con el servidor de autenticación"
             );
             return "login";
-        } // =========================
-        // Error inesperado
-        // =========================
-        catch (RestClientException ex) {
+        } catch (RestClientException ex) {
             model.addAttribute(
                     "loginErrorMessage",
                     "Error inesperado al iniciar sesión"
@@ -205,8 +179,7 @@ public class AuthController {
         }
 
     }
-    
-    
+
     @PostMapping("/logout")
     public String logout(HttpSession session, RedirectAttributes redirectAttributes) {
 

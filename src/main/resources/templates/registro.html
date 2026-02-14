@@ -1,15 +1,179 @@
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
-<html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
     <head>
-        <title>TODO supply a title</title>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Registro de Usuario</title>
+
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+        <link rel="stylesheet" th:href="@{/css/StyleRegistro.css}">
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     </head>
     <body>
-        <div>TODO write content</div>
+
+        <div class="background-shape shape-1"></div>
+        <div class="background-shape shape-2"></div>
+        <div class="background-shape shape-3"></div>
+
+        <div class="register-container">
+            <div class="glass-panel">
+
+                <div class="register-header">
+                    <h2>Crear Cuenta</h2>
+                    <p>Únete a nuestra plataforma</p>
+                </div>
+
+                <div class="notification-area">
+                    <div th:if="${errorMessage}" class="alert alert-error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+                </div>
+
+                <form th:action="@{/usuario/registrar}" th:object="${Usuario}" method="post" id="registerForm" autocomplete="off">
+
+                    <div class="form-grid">
+
+                        <div class="grid-column">
+                            <h3 class="section-title"><i class="fas fa-id-card"></i> Personal</h3>
+
+                            <div class="input-group">
+                                <label>Nombre</label>
+                                <div class="input-wrapper">
+                                    <input type="text" th:field="*{nombre}" placeholder="Tu nombre" required>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Apellido Paterno</label>
+                                <div class="input-wrapper">
+                                    <input type="text" th:field="*{apellidoPaterno}" placeholder="Primer apellido" required>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Apellido Materno</label>
+                                <div class="input-wrapper">
+                                    <input type="text" th:field="*{apellidoMaterno}" placeholder="Segundo apellido">
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Sexo</label>
+                                <div class="gender-selector">
+                                    <label class="gender-option">
+                                        <input type="radio" th:field="*{sexo}" value="M" required>
+                                        <span class="gender-box">
+                                            <i class="fas fa-mars"></i> Masculino
+                                        </span>
+                                    </label>
+                                    <label class="gender-option">
+                                        <input type="radio" th:field="*{sexo}" value="F">
+                                        <span class="gender-box">
+                                            <i class="fas fa-venus"></i> Femenino
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid-column">
+                            <h3 class="section-title"><i class="fas fa-user-shield"></i> Cuenta</h3>
+
+                            <div class="input-group">
+                                <label>Username (Apodo)</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-at input-icon"></i>
+                                    <input type="text" th:field="*{username}" placeholder="Usuario único" required>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Correo Electrónico</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-envelope input-icon"></i>
+                                    <input type="email" th:field="*{email}" placeholder="ejemplo@correo.com" required>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Teléfono</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-phone input-icon"></i>
+                                    <input type="tel" th:field="*{telefono}" placeholder="10 dígitos" pattern="[0-9]{10}" title="Ingresa 10 dígitos numéricos">
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Contraseña</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-lock input-icon"></i>
+                                    <input type="password" th:field="*{password}" id="password" placeholder="Mínimo 6 caracteres" required>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div> <div class="form-actions">
+                        <button type="submit" class="btn-register" id="btnRegister">
+                            Registrarse <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="register-footer">
+                        <p>¿Ya tienes cuenta? <a th:href="@{/auth/login}">Inicia Sesión</a></p>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <script>
+            $(document).ready(function () {
+
+                // Efecto visual en inputs
+                $('.input-wrapper input').focus(function () {
+                    $(this).closest('.input-wrapper').addClass('active-glow');
+                }).blur(function () {
+                    $(this).closest('.input-wrapper').removeClass('active-glow');
+                });
+
+                // Validación al enviar
+                $('#registerForm').on('submit', function (e) {
+                    // Validación básica de campos vacíos
+                    let isValid = true;
+                    $(this).find('[required]').each(function () {
+                        if ($(this).val() === '') {
+                            isValid = false;
+                            $(this).closest('.input-wrapper').addClass('error-shake');
+                            setTimeout(() => $('.input-wrapper').removeClass('error-shake'), 500);
+                        }
+                    });
+
+                    if (!isValid) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    // Animación de botón
+                    const btn = $('#btnRegister');
+                    btn.html('<i class="fas fa-circle-notch fa-spin"></i> Registrando...');
+                    btn.addClass('disabled');
+                });
+
+                // Manejo visual de Radio Buttons (Sexo)
+                $('input[name="sexo"]').change(function () {
+                    $('.gender-box').removeClass('selected');
+                    if ($(this).is(':checked')) {
+                        $(this).next('.gender-box').addClass('selected');
+                    }
+                });
+
+                // Pre-selección visual si Thymeleaf marcó uno (ej: al volver de un error)
+                $('input[name="sexo"]:checked').next('.gender-box').addClass('selected');
+            });
+        </script>
     </body>
 </html>
